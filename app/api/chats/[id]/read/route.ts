@@ -56,6 +56,7 @@ export async function POST(_request: Request, context: Context) {
         },
         { $unset: "nextReadBy" },
       ],
+      { updatePipeline: true },
     );
     return ok({ marked: result.modifiedCount });
   } catch (error) {

@@ -61,7 +61,7 @@ export async function POST(request: Request, context: Context) {
             },
           },
         },
-      ]);
+      ], { updatePipeline: true });
     } else {
       await Message.updateOne({ _id: id }, [
         {
@@ -91,7 +91,7 @@ export async function POST(request: Request, context: Context) {
           },
         },
         { $unset: ["alreadyRead", "nextReadBy"] },
-      ]);
+      ], { updatePipeline: true });
     }
 
     const updated = await Message.findById(id).select("status readCount").lean();
