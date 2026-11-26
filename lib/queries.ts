@@ -48,6 +48,19 @@ export async function blockedUserIds(viewerId: string): Promise<Set<string>> {
   return result;
 }
 
+export async function getBlockedUsers(viewerId: string): Promise<UserDTO[]> {
+  const docs = await Block.find({ owner: viewerId })
+    .select("blocked")
+    .sort({ _id: -1 })
+    .limit(100)
+    .lean();
+  const users = await usersById(docs.map((doc) => doc.blocked.toString()));
+  return docs.flatMap((doc) => {
+    const user = users.get(doc.blocked.toString());
+    return user ? [userDTO(user)] : [];
+  });
+}
+
 export async function usersById(
   ids: string[],
   select = "name phone color about lastSeen",

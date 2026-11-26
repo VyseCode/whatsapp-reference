@@ -1,11 +1,37 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { connectDB } from "@/lib/db";
+import { User } from "@/models/User";
+import { getChatsPage } from "@/lib/queries";
+import { ChatWorkspace } from "@/components/chat/ChatWorkspace";
+import { ChatWorkspaceSkeleton } from "@/components/ChatWorkspaceSkeleton";
 
-export default async function ChatsPage() {
+async function ChatsContent() {
   const session = await getSession();
+  if (!session) redirect("/login");
+  await connectDB();
+
+  const [user, chats] = await Promise.all([
+    User.findById(session.userId).select("name color").lean(),
+    getChatsPage(session.userId, { limit: 50 }),
+  ]);
+  if (!user) redirect("/login");
+
   return (
-    <div className="p-8">
-      <h1 className="font-display text-2xl font-semibold">Chats</h1>
-      <p className="mt-2 text-sm text-muted">Signed in as {session?.email}.</p>
-    </div>
+    <ChatWorkspace
+      me={{ id: session.userId, name: user.name, color: user.color }}
+      initialChats={chats.items}
+      initialChat={null}
+      initialCursor={chats.nextCursor}
+    />
+  );
+}
+
+export default function ChatsPage() {
+  return (
+    <Suspense fallback={<ChatWorkspaceSkeleton />}>
+      <ChatsContent />
+    </Suspense>
   );
 }
