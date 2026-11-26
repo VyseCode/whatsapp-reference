@@ -9,6 +9,7 @@ export interface IUser {
   color: string;
   about: string;
   lastSeen: Date;
+  typingIn?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -34,6 +35,7 @@ const userSchema = new Schema<IUser>(
     color: { type: String, default: "#147d63" },
     about: { type: String, default: "", maxlength: 240 },
     lastSeen: { type: Date, default: () => new Date() },
+    typingIn: { type: String, default: undefined },
   },
   { timestamps: true },
 );
